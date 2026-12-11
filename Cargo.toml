@@ -1,0 +1,13 @@
+[package]
+name = "x-preview"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Localhost X post, thread, and article previewer in pure Rust"
+
+[dependencies]
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

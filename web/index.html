@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>x-preview — Previsualizador local de X</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-logo" aria-hidden="true">𝕏</span>
+      <span class="brand-name">x-preview</span>
+      <span class="brand-badge">localhost</span>
+      <button id="btn-toggle-drafts" type="button" class="btn btn-ghost btn-sm mobile-only">Borradores</button>
+    </div>
+
+    <div id="drafts-bar" class="drafts-bar">
+      <select id="draft-select" aria-label="Seleccionar borrador">
+        <option value="">-- Borradores (.md) --</option>
+      </select>
+      <input id="draft-name" type="text" placeholder="mi-borrador.md" aria-label="Nombre del borrador">
+      <button id="btn-new" type="button" class="btn btn-ghost">Nuevo</button>
+      <button id="btn-save" type="button" class="btn btn-primary">Guardar</button>
+      <button id="btn-delete" type="button" class="btn btn-danger">Eliminar</button>
+      <span id="status-msg" class="status-msg" role="status" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <nav id="mobile-tabs" class="mobile-tabs" aria-label="Vista móvil">
+    <button type="button" class="seg-btn active" data-mobile-tab="editor" aria-selected="true">Editor</button>
+    <button type="button" class="seg-btn" data-mobile-tab="preview" aria-selected="false">Preview</button>
+  </nav>
+
+  <main id="workspace" class="workspace mobile-view-editor">
+    <section class="editor-pane" aria-label="Editor">
+      <div class="pane-toolbar">
+        <div class="segmented" role="tablist" aria-label="Modo de contenido">
+          <button type="button" class="seg-btn active" data-mode="post" role="tab" aria-selected="true">Post</button>
+          <button type="button" class="seg-btn" data-mode="thread" role="tab" aria-selected="false">Hilo (---)</button>
+          <button type="button" class="seg-btn" data-mode="article" role="tab" aria-selected="false">Artículo</button>
+        </div>
+
+        <button id="btn-toggle-profile" type="button" class="btn btn-ghost btn-sm">Perfil</button>
+      </div>
+
+      <div id="profile-panel" class="profile-panel hidden">
+        <div class="profile-grid">
+          <label>
+            Nombre
+            <input id="profile-name" type="text" maxlength="50" placeholder="Tu Nombre">
+          </label>
+          <label>
+            @handle
+            <input id="profile-handle" type="text" maxlength="30" placeholder="tu_handle">
+          </label>
+        </div>
+        <div class="profile-actions">
+          <label class="checkbox-label">
+            <input id="profile-verified" type="checkbox" checked>
+            Check azul (Premium)
+          </label>
+          <label class="btn btn-ghost btn-sm upload-label">
+            Subir avatar
+            <input id="avatar-input" type="file" accept="image/*" hidden>
+          </label>
+          <button id="btn-clear-avatar" type="button" class="btn btn-ghost btn-sm">Usar iniciales</button>
+        </div>
+      </div>
+
+      <div id="article-fields" class="article-fields hidden">
+        <input id="article-title" type="text" placeholder="Título del X Article..." maxlength="140">
+        <div class="cover-controls">
+          <label class="btn btn-ghost btn-sm upload-label">
+            Portada (5:2)
+            <input id="cover-input" type="file" accept="image/*" hidden>
+          </label>
+          <button id="btn-clear-cover" type="button" class="btn btn-ghost btn-sm hidden">Quitar portada</button>
+          <span id="article-reading-stats" class="meta-muted"></span>
+        </div>
+      </div>
+
+      <div class="editor-box">
+        <div class="editor-surface">
+          <div id="line-numbers" class="line-numbers" aria-hidden="true"></div>
+          <textarea id="editor-input" spellcheck="true" placeholder="Escribe tu post aquí. En modo Hilo separa cada tuit con una línea '---'. En modo Artículo usa Markdown."></textarea>
+        </div>
+      </div>
+
+      <div id="post-media-bar" class="media-bar">
+        <div class="media-actions">
+          <label class="btn btn-ghost btn-sm upload-label">
+            + Imágenes (máx. 4)
+            <input id="media-input" type="file" accept="image/*" multiple hidden>
+          </label>
+          <span class="meta-muted">También puedes pegar o arrastrar imágenes al editor.</span>
+        </div>
+        <div id="media-thumbs" class="media-thumbs"></div>
+      </div>
+
+      <div class="editor-footer">
+        <div id="char-metrics" class="char-metrics"></div>
+        <div id="hygiene-hints" class="hygiene-hints"></div>
+      </div>
+    </section>
+
+    <section class="preview-pane" aria-label="Previsualización en X">
+      <div class="pane-toolbar preview-toolbar">
+        <div class="control-group">
+          <div class="segmented" aria-label="Tema de X">
+            <button type="button" class="seg-btn active" data-theme="lights-out">Negro</button>
+            <button type="button" class="seg-btn" data-theme="dim">Dim</button>
+            <button type="button" class="seg-btn" data-theme="light">Claro</button>
+          </div>
+          <div id="width-switch" class="segmented" aria-label="Ancho de pantalla">
+            <button type="button" class="seg-btn" data-width="mobile">390px</button>
+            <button type="button" class="seg-btn active" data-width="desktop">600px</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label id="pinned-wrap" class="checkbox-label">
+            <input id="toggle-pinned" type="checkbox">
+            Fijado
+          </label>
+          <label id="cutoff-wrap" class="checkbox-label">
+            <input id="toggle-cutoff" type="checkbox" checked>
+            Corte "Mostrar más"
+          </label>
+          <div id="article-view-switch" class="segmented hidden" aria-label="Vista de artículo">
+            <button type="button" class="seg-btn active" data-article-view="full">Artículo</button>
+            <button type="button" class="seg-btn" data-article-view="card">Tarjeta feed</button>
+          </div>
+          <button id="btn-copy" type="button" class="btn btn-primary btn-sm">Copiar para X</button>
+        </div>
+      </div>
+
+      <div class="preview-stage">
+        <div id="x-viewport" class="x-viewport theme-lights-out width-desktop">
+          <div id="preview-root"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
