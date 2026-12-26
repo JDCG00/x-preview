@@ -93,6 +93,17 @@ Pensado para ejecución en `localhost` o red local confiable:
 - **Anti XSS:** `escapeHtml` escapa `<`, `>`, `&`, `"` y `'` antes de aplicar formato Markdown o resaltar `@menciones`, `#hashtags` y URLs.
 - **Límites de recursos:** cabeceras limitadas a `16 KB`, cuerpo a `2 MB` y timeouts de `5s` por socket.
 
+### Pendientes de endurecimiento (uso en LAN)
+
+No hay filtraciones de información sensible conocidas en el estado actual. Antes de exponer el servidor fuera de `127.0.0.1` (p. ej. con `--host 0.0.0.0`) quedan pendientes:
+
+- **Validar `Host` y `Origin`:** rechazar cabeceras que no correspondan al listener local para mitigar *DNS rebinding* y peticiones *cross-origin*.
+- **Autenticación:** la API no tiene token ni sesión; cualquier cliente con acceso a la IP y puerto puede leer, escribir y borrar borradores. Añadir token —o mantener el acceso solo por loopback o túnel SSH— antes de exponer en LAN.
+- **Symlinks en `--drafts`:** rechazar o no seguir enlaces simbólicos al leer, escribir o borrar `.md` para evitar accesos fuera del directorio.
+- **Límite de concurrencia:** acotar conexiones o hilos simultáneos para evitar agotar recursos con clientes lentos.
+- **Errores genéricos:** no devolver `e.to_string()` de errores de E/S al cliente para no revelar rutas locales.
+- **Parser y cabeceras:** rechazar `Transfer-Encoding` y `Content-Length` duplicados; añadir `Referrer-Policy: no-referrer` y `Permissions-Policy`.
+
 ---
 
 ## 5. Tecnologías usadas
